@@ -1,5 +1,7 @@
 'use client';
 
+import { LocationPicker } from '@/features/demo/LocationPicker'; // [DEMO]
+import { PICKUP_GEOFENCE_M } from '@/features/orqlandRun/components/ActiveJob';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { LocateFixed } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -144,6 +146,18 @@ export function SettingsView({ orqspaceId }: { orqspaceId: string }) {
               <LocateFixed /> Use this device’s location
             </Button>
             {locError && <ErrorNote className="mt-2" message={locError} />}
+          </div>
+          {/* [DEMO] Click the map or drag the pin to move the pickup point; the ring is the pickup geofence. */}
+          <div className="sm:col-span-2">
+            <LocationPicker
+              value={hasPoint ? { lat, lng } : { lat: 13.0827, lng: 80.2707 }}
+              onChange={(v) => {
+                form.setValue('pickupLat', v.lat, { shouldDirty: true, shouldValidate: true });
+                form.setValue('pickupLng', v.lng, { shouldDirty: true, shouldValidate: true });
+              }}
+              radiusM={PICKUP_GEOFENCE_M}
+              markers={[]}
+            />
           </div>
         </Panel>
 

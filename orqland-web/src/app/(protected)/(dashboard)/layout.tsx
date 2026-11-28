@@ -21,6 +21,7 @@ import {
   UserRound,
   CalendarCheck2,
   KeyRound,
+  PlayCircle,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -28,6 +29,7 @@ import { cn } from '@/lib/utils';
 import { DevSwitcher } from '@/layouts/DevSwitcher';
 
 const NAV = [
+  { label: 'Delivery demo', icon: PlayCircle, href: '/demo' }, // [DEMO]
   { label: 'My Orders', icon: ShoppingBag, href: '/orders' },
   { label: 'Bookings', icon: CalendarCheck2, href: '/bookings' },
   { label: 'Rentals', icon: KeyRound, href: '/rentals' },

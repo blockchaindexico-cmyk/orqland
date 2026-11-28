@@ -92,6 +92,31 @@ export function CameraCapture({
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
     if (!blob) return setProblem('The photo could not be captured. Try again.');
     close();
+    await send(blob);
+  };
+
+  // [DEMO] Demo branch only: a generated "photo" for presenting on a laptop without a camera.
+  const demoPhoto = async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 1280;
+    const g = canvas.getContext('2d');
+    if (!g) return;
+    g.fillStyle = '#e7e5df';
+    g.fillRect(0, 0, 960, 1280);
+    g.fillStyle = '#b08a5a';
+    g.fillRect(250, 430, 460, 380);
+    g.fillStyle = '#0b0b0b';
+    g.font = '600 44px Inter, system-ui, sans-serif';
+    g.fillText('Demo proof of delivery', 160, 260);
+    g.font = '32px Inter, system-ui, sans-serif';
+    g.fillText(new Date().toLocaleString('en-IN'), 160, 320);
+    g.fillText('Parcel left with the customer', 160, 980);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+    if (blob) await send(blob);
+  };
+
+  const send = async (blob: Blob) => {
     setBusy(true);
     setProblem(null);
     try {
@@ -162,6 +187,11 @@ export function CameraCapture({
             <span className="block font-medium">{busy ? 'Uploading…' : 'Open camera'}</span>
             <span className="block text-[11.5px] text-muted-foreground">{hint ?? 'Take the photo now — gallery uploads are not accepted'}</span>
           </span>
+        </button>
+      )}
+      {!value && !open && (
+        <button type="button" onClick={() => void demoPhoto()} disabled={busy} className="text-[11.5px] font-medium text-amber-700 underline underline-offset-2">
+          Demo: use a sample photo instead
         </button>
       )}
       {message && (

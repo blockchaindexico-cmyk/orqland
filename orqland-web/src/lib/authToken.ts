@@ -1,9 +1,9 @@
 // [HOST SHIM] Integration point — map to your Firebase client: `Bearer ${await auth.currentUser.getIdToken()}`.
 // Used for the engine's REST upload/download routes (GraphQL already goes through graphqlClient).
-import { DEV_USER_KEY } from './graphqlClient';
+import { currentDevUserId } from './devUser';
 
 export async function getAuthorizationHeader(): Promise<string> {
-  const userId = typeof window !== 'undefined' ? window.localStorage.getItem(DEV_USER_KEY) : null;
+  const userId = currentDevUserId();
   return `Bearer dev:${userId ?? ''}`;
 }
 

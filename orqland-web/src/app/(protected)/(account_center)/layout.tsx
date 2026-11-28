@@ -6,6 +6,8 @@
 import { Bell, Bike, ChevronLeft, ChevronRight, Compass, Heart, Inbox, LifeBuoy, LogOut, MapPin, Package, Plus, Scale, Shield, ShieldCheck, UserCog, CalendarCheck2 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { isDemoFrame } from '@/lib/devUser';
 import { DevSwitcher } from '@/layouts/DevSwitcher';
 import { cn } from '@/lib/utils';
 
@@ -33,6 +35,10 @@ const TOP = [
 export default function AccountCenterLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const runPage = pathname === '/orqland-run';
+  // [DEMO] Inside the demo page's phone frame: the app only, no account-centre chrome.
+  const [embedded, setEmbedded] = useState(false);
+  useEffect(() => setEmbedded(isDemoFrame()), []);
+  if (embedded) return <div className="min-h-screen bg-background">{children}</div>;
   return (
     <div className="min-h-screen bg-[#f3f4f6]">
       <header className="flex min-h-14 items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 md:px-6">

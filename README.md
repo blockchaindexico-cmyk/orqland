@@ -1,5 +1,7 @@
 # ORQLAND — Orders, Delivery, Service bookings & Rentals modules
 
+> **Demo branch** (`demo/delivery-agent-walkthrough`) — not for merging. It keeps the `[HOST SHIM]` files so everything runs standalone, and adds a guided delivery-agent demo with an editable workspace location and a GPS simulator. Start with **[DEMO.md](DEMO.md)**.
+
 | Path | What it is |
 |---|---|
 | `docs/SCHEMA_DESIGN.md` | Database design: 22 approved tables, proposed additions (§11, §12) and the order-lifecycle round — timing, recall, workspace admins, service bookings, sessions, rentals (§13, pending approval). No changes to existing tables. ER diagram, lifecycles, open questions |

@@ -19,6 +19,7 @@ import { NotificationsButton } from './NotificationsButton';
 import { ProfileView } from './ProfileView';
 import { RunHomeView } from './RunHomeView';
 import { WorkspacesView } from './WorkspacesView';
+import { DemoGpsPanel } from '@/features/demo/DemoGpsPanel'; // [DEMO]
 
 const TABS = [
   { key: 'home', label: 'Home', icon: Home },
@@ -132,6 +133,7 @@ export function RunShell() {
           })}
         </div>
       </nav>
+      <DemoGpsPanel home={home.data} />
     </div>
   );
 }
