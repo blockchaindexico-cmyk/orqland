@@ -121,6 +121,9 @@ export async function startE2eApp(): Promise<void> {
   url = `${await app.getUrl()}/graphql`.replace('[::1]', 'localhost');
 }
 
+/** Base URL of the running app (e.g. http://localhost:PORT) — for Socket.IO clients. */
+export const appUrl = () => url.replace(/\/graphql$/, '');
+
 /** Resolves a provider from the running app (used to trigger scheduled jobs deterministically). */
 export function appGet<T>(token: abstract new (...args: never[]) => T): T {
   if (!app) throw new Error('App not started');
@@ -207,6 +210,18 @@ export const variantStock = async (variantId: string) =>
   (await sqlQuery<{ remaining_quantity: number }>('select remaining_quantity from orq_listing_variants where id = $1', [variantId]))[0].remaining_quantity;
 
 export const PLACE_ORDER = `mutation($input: PlaceOrderInput!) { placeOrder(input: $input) { replayed orders { id orderNumber orderStatus totalAmount paymentStatus items { quantity lineTotal variantId } } } }`;
+
+/** Goes ONLINE with a fresh GPS fix (location must be on to go online). */
+export const goOnline = (userId: string, lat = 13.08, lng = 80.27) =>
+  gql(userId, `mutation($l: AvailabilityLocationInput!) { setMyAvailability(availability: ONLINE, location: $l) { availability } }`, {
+    l: { lat, lng, accuracyM: 12, recordedAt: new Date().toISOString() },
+  });
+
+/** Pickup verification: the workspace enters the 4-digit code the customer sees in My orders. */
+export async function collectWithCode(orderId: string, customerId: string, ownerId: string, fields = 'orderStatus') {
+  const code = (await gql(customerId, `query($id: ID!) { myOrder(orderId: $id) { pickupCode } }`, { id: orderId })).myOrder.pickupCode;
+  return (await gql(ownerId, `mutation($i: ConfirmCustomerPickupInput!) { confirmCustomerPickup(input: $i) { ${fields} } }`, { i: { orderId, code } })).confirmCustomerPickup;
+}
 
 export async function advanceToReady(orderId: string) {
   for (const m of ['acceptOrder', 'startPreparingOrder', 'markOrderReady']) {

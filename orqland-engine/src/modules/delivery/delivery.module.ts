@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { OrdersModule } from '../orders/orders.module';
 import { DeliveryFilesController } from './controllers/delivery-files.controller';
+import { TrackingGateway } from './gateways/tracking.gateway';
 import { AgentAdminResolver, AgentRegistrationResolver } from './resolvers/agent-registration.resolver';
 import {
   AgentConnectionFieldsResolver,
@@ -39,6 +40,7 @@ import { DispatchService } from './services/tasks/dispatch.service';
 import { TaskQueryService } from './services/tasks/task-query.service';
 import { TaskTransitionsService } from './services/tasks/task-transitions.service';
 import { TrackingService } from './services/tracking/tracking.service';
+import { DeliveryRealtimeRooms } from './services/realtime/delivery-rooms';
 
 /**
  * Delivery agent registration/KYC, workspace connections, dispatch & assignment, Orqland Run,
@@ -88,6 +90,9 @@ import { TrackingService } from './services/tracking/tracking.service';
     DeliveryNotificationsResolver,
     AgentSupportResolver,
     PlatformDeliveryAdminResolver,
+    TrackingGateway,
+    DeliveryRealtimeRooms,
   ],
+  exports: [DeliveryNotifierService, DELIVERY_FILE_STORAGE, DeliveryFilesService],
 })
 export class DeliveryModule {}

@@ -42,6 +42,8 @@ export const deliveryConfig = {
   locationRetentionDays: num('DELIVERY_LOCATION_RETENTION_DAYS', 90),
   minPingIntervalSeconds: num('DELIVERY_MIN_PING_INTERVAL_SECONDS', 5),
   staleLocationSeconds: num('DELIVERY_STALE_LOCATION_SECONDS', 120),
+  /** ONLINE agents (without a delivery) whose location has not updated for this long are set OFFLINE. */
+  gpsOfflineAfterMinutes: num('DELIVERY_GPS_OFFLINE_AFTER_MINUTES', 10),
   maxPingAccuracyMeters: num('DELIVERY_MAX_PING_ACCURACY_M', 100),
   /** Billable km defaults to min(measured, estimated × this factor) when both exist. */
   measuredDistanceCapFactor: num('DELIVERY_MEASURED_DISTANCE_CAP', 1.5),

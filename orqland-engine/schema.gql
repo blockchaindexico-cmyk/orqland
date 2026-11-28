@@ -201,6 +201,15 @@ enum AssignmentType {
   MANUAL
 }
 
+input AvailabilityLocationInput {
+  accuracyM: Float
+  heading: Float
+  lat: Float
+  lng: Float
+  recordedAt: DateTime
+  speedMps: Float
+}
+
 type BuyerSnapshot {
   email: String
   name: String!
@@ -312,6 +321,13 @@ input CompleteDeliveryInput {
   taskId: ID!
 }
 
+input ConfirmCustomerPickupInput {
+  code: String
+  note: String
+  orderId: ID!
+  orderReference: String
+}
+
 input ConnectionReasonInput {
   afterActiveDeliveries: Boolean = false
   connectionId: ID!
@@ -388,6 +404,7 @@ enum DeliveryAgentStatus {
 type DeliveryAgentSummary {
   activeTaskCount: Int!
   agentStatus: DeliveryAgentStatus!
+  atCapacity: Boolean!
   availability: DeliveryAgentAvailability!
   avatar: String
   displayName: String!
@@ -395,6 +412,7 @@ type DeliveryAgentSummary {
   lastLat: Float
   lastLng: Float
   lastLocationAt: DateTime
+  maxConcurrentTasks: Int!
   orqUserId: String!
   phone: String
   userId: ID!
@@ -559,6 +577,7 @@ type DeliveryTask {
   dropoffLng: Float
   dropoffSnapshot: AddressSnapshot
   estimatedDistanceKm: String
+  estimatedDurationMinutes: Int
   estimatedEarnings: String
   events: [DeliveryStatusEvent!]!
   failedAt: DateTime
@@ -580,7 +599,11 @@ type DeliveryTask {
   podRecipientName: String
   podType: ProofOfDeliveryType
   ratePerKmSnapshot: String
+  recallReason: String
+  recalledAt: DateTime
   requiresOtp: Boolean!
+  returnedAt: DateTime
+  routeSource: String
   selfStaffName: String
   selfStaffPhone: String
   status: DeliveryTaskStatus!
@@ -605,6 +628,7 @@ enum DeliveryTaskStatus {
   OFFERED
   PENDING_ASSIGNMENT
   PICKED_UP
+  RECALLED
   RETURNED_TO_ORIGIN
 }
 
@@ -649,6 +673,16 @@ input FailDeliveryInput {
   lng: Float
   reason: String!
   taskId: ID!
+}
+
+type FulfilmentEstimate {
+  assignmentMinutes: Int!
+  distanceKm: Float
+  handoverMinutes: Int!
+  preparationMinutes: Int!
+  routeSource: String!
+  totalMinutes: Int!
+  travelMinutes: Int!
 }
 
 input InviteDeliveryAgentInput {
@@ -735,6 +769,7 @@ input MarkOrderReturnedInput {
 type Mutation {
   acceptDeliveryOffer(input: OfferResponseInput!): DeliveryTask!
   acceptOrder(input: AcceptOrderInput!): Order!
+  addWorkspaceAdmin(input: WorkspaceAdminInput!): [WorkspaceAdmin!]!
   adjustDeliveryEarning(input: AdjustEarningInput!): DeliveryEarning!
   approveDeliveryEarning(input: ApproveEarningInput!): DeliveryEarning!
   approveOrderCancellation(input: OrderActionInput!): Order!
@@ -747,8 +782,9 @@ type Mutation {
   changeMyDeliveryVehicle(input: ChangeVehicleInput!): DeliveryAgentProfile!
   closeSupportTicket(ticketId: ID!): SupportTicket!
   completeDelivery(input: CompleteDeliveryInput!): DeliveryTask!
-  confirmCustomerPickup(input: OrderActionInput!): Order!
+  confirmCustomerPickup(input: ConfirmCustomerPickupInput!): Order!
   confirmDeliveryPickup(input: TaskActionInput!): DeliveryTask!
+  confirmDeliveryReturned(input: TaskActionInput!): DeliveryTask!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicket!
   decideDeliveryAgentReview(input: AdminReviewDecisionInput!): DeliveryAgentProfile!
   declineDeliveryOffer(input: OfferResponseInput!): Boolean!
@@ -760,6 +796,7 @@ type Mutation {
   extendOrderPreparation(input: ExtendPreparationInput!): Order!
   failDelivery(input: FailDeliveryInput!): DeliveryTask!
   inviteDeliveryAgent(input: InviteDeliveryAgentInput!): AgentConnection!
+  markArrivedForPickup(input: OrderActionInput!): Order!
   markArrivingAtPickup(input: TaskActionInput!): DeliveryTask!
   markDeliveryEarningsPaid(input: MarkEarningsPaidInput!): [DeliveryEarning!]!
   markDeliveryNotificationsRead(ids: [ID!]! = []): Int!
@@ -769,12 +806,14 @@ type Mutation {
   overrideDeliveryAsDelivered(input: TaskReasonInput!): DeliveryTask!
   placeOrder(input: PlaceOrderInput!): PlaceOrderResult!
   reassignDeliveryTask(input: ReassignTaskInput!): DeliveryTask!
+  recallDelivery(input: TaskReasonInput!): DeliveryTask!
   recordCodSettlement(input: RecordCodSettlementInput!): CodRecord!
   recordMyLocation(input: LocationPingInput!): LocationPingResult!
   recordOrderPayment(input: RecordOrderPaymentInput!): Order!
   registerAsDeliveryAgent(input: RegisterDeliveryAgentInput!): DeliveryAgentProfile!
   reinstateDeliveryAgent(input: AdminAgentActionInput!): DeliveryAgentProfile!
   rejectOrder(input: OrderReasonInput!): Order!
+  removeWorkspaceAdmin(input: RemoveWorkspaceAdminInput!): [WorkspaceAdmin!]!
   reopenOrderForFulfilment(input: OrderActionInput!): Order!
   replyToSupportTicket(input: ReplySupportTicketInput!): SupportMessage!
   replyToSupportTicketAsSupport(input: ReplySupportTicketInput!): SupportMessage!
@@ -784,8 +823,9 @@ type Mutation {
   returnDeliveryToOrigin(input: TaskActionInput!): DeliveryTask!
   reverifyMyDeliveryKyc(input: ReverifyKycInput!): DeliveryAgentProfile!
   scheduleOrderReturnPickup(input: ScheduleReturnPickupInput!): Order!
-  setMyAvailability(availability: AgentAvailabilityChoice!): DeliveryAgentProfile!
+  setMyAvailability(availability: AgentAvailabilityChoice!, location: AvailabilityLocationInput): DeliveryAgentProfile!
   setNotificationPreference(enabled: Boolean!, type: String!): [NotificationPreference!]!
+  setProductPreparationTime(input: SetPreparationTimeInput!): [ProductPreparationTime!]!
   startDeliveryTransit(input: TaskActionInput!): DeliveryTask!
   startPreparingOrder(input: StartPreparationInput!): Order!
   suspendDeliveryAgent(input: AdminAgentActionInput!): DeliveryAgentProfile!
@@ -880,6 +920,7 @@ type OperationsTrendPoint {
 
 type Order {
   acceptedAt: DateTime
+  agentAssignedAt: DateTime
   allowedNextStatuses: [OrderStatus!]!
   amountPaid: String
   buyerSnapshot: BuyerSnapshot!
@@ -894,20 +935,27 @@ type Order {
   completedAt: DateTime
   createdAt: DateTime!
   currency: String!
+  customerArrivedAt: DateTime
   customerId: ID!
   customerNote: String
+  delayMinutes: Int!
   deliveredAt: DateTime
   delivery: DeliveryTask
   deliveryAddressSnapshot: AddressSnapshot
   deliveryFee: String!
   deliveryOtp: String
+  deliveryRecalledAt: DateTime
+  deliveryType: OrderDeliveryType!
   discountTotal: String!
   dispatchedAt: DateTime
   distanceFromPickupKm: Float
+  expectedCompletionAt: DateTime
+  fulfilmentEstimate: FulfilmentEstimate
   fulfilmentMethod: OrderFulfilmentMethod
   history: [OrderStatusHistoryEntry!]!
   id: ID!
   invoice: OrderDocument
+  isDelayed: Boolean!
   itemCount: Int!
   items: [OrderItem!]!
   orderNumber: String!
@@ -917,16 +965,28 @@ type Order {
   paymentMethod: OrderPaymentMethod!
   paymentStatus: OrderPaymentStatus!
   payments: [OrderPayment!]!
+  pickupCode: String
+  pickupVerificationMethod: String
+  pickupVerifiedAt: DateTime
   preparationDueAt: DateTime
   preparationMinutes: Int
   preparingAt: DateTime
   readyAt: DateTime
+  recallReason: String
   rejectionReason: String
+  remainingMinutes: Int
   requestedFulfilment: OrderRequestedFulfilment!
   returnPickupDate: String
   returnWindowEndsAt: DateTime
+  returnedToWorkspaceAt: DateTime
+  scheduleConfirmedAt: DateTime
+  scheduleWindowOpenedAt: DateTime
+  scheduleWindowOpensAt: DateTime
   scheduledFor: DateTime
+  stages: [OrderStage!]!
   subtotalBase: String!
+  suggestedPreparationMinutes: Int!
+  timezone: String!
   totalAmount: String!
   totalGst: String!
   updatedAt: DateTime!
@@ -936,6 +996,13 @@ type Order {
 input OrderActionInput {
   note: String
   orderId: ID!
+}
+
+enum OrderDeliveryType {
+  PICKUP
+  SCHEDULED_DELIVERY
+  SCHEDULED_PICKUP
+  STANDARD_DELIVERY
 }
 
 type OrderDocument {
@@ -1020,6 +1087,7 @@ enum OrderQueue {
   CANCELLED
   CANCEL_REQUESTS
   COMPLETED
+  DELAYED
   NEW
   ONGOING
   PROCESSING
@@ -1042,12 +1110,21 @@ enum OrderRequestedFulfilment {
   PICKUP
 }
 
+type OrderStage {
+  at: DateTime
+  description: String
+  key: String!
+  label: String!
+  state: String!
+}
+
 enum OrderStatus {
   ACCEPTED
   AWAITING_CUSTOMER_PICKUP
   CANCELLED
   DELIVERED
   DELIVERY_FAILED
+  DELIVERY_RECALLED
   OUT_FOR_DELIVERY
   PICKED_UP
   PLACED
@@ -1076,9 +1153,11 @@ type OrderStatusHistoryEntry {
 type OrderSummary {
   completedChangePercent: Float
   completedOrders: Int!
+  delayedOrders: Int!
   newOrdersToday: Int!
   ongoingOrders: Int!
   tabs: [OrderQueueCount!]!
+  timezone: String!
   totalSales: String!
   totalSalesChangePercent: Float
 }
@@ -1169,6 +1248,14 @@ type PlatformDeliveryAgentPage {
   total: Int!
 }
 
+type ProductPreparationTime {
+  effectiveMinutes: Int!
+  imageUrl: String
+  listingId: ID!
+  preparationMinutes: Int
+  title: String!
+}
+
 enum ProofOfDeliveryType {
   ADMIN_OVERRIDE
   OTP
@@ -1209,12 +1296,14 @@ type Query {
   orqspaceOrderCounts(orqspaceId: ID!): [OrderStatusCount!]!
   orqspaceOrderSummary(orqspaceId: ID!): OrderSummary!
   orqspaceOrders(filter: OrqspaceOrdersFilterInput!): OrderPage!
+  orqspacePreparationTimes(orqspaceId: ID!): [ProductPreparationTime!]!
   platformDeliveryAgent(userId: ID!): PlatformDeliveryAgent!
   platformDeliveryAgents(filter: PlatformAgentsFilterInput!): PlatformDeliveryAgentPage!
   platformSupportTicket(ticketId: ID!): SupportTicket!
   platformSupportTickets(filter: SupportTicketsFilterInput!): SupportTicketPage!
   runHome: RunHome!
   searchDeliveryAgent(input: SearchDeliveryAgentInput!): AgentSearchResult!
+  workspaceAdmins(orqspaceId: ID!): [WorkspaceAdmin!]!
 }
 
 input ReassignTaskInput {
@@ -1251,6 +1340,11 @@ input RegisterDeliveryAgentInput {
   vehicleCategory: VehicleCategory!
   vehicleNumber: String!
   vehicleRcFileId: ID
+}
+
+input RemoveWorkspaceAdminInput {
+  orqspaceId: ID!
+  userId: ID!
 }
 
 input ReplySupportTicketInput {
@@ -1305,6 +1399,12 @@ input SelfDeliveryUpdateInput {
   recipientName: String
   step: DeliveryTaskStatus!
   taskId: ID!
+}
+
+input SetPreparationTimeInput {
+  listingId: ID!
+  orqspaceId: ID!
+  preparationMinutes: Int
 }
 
 type SlaBreach {
@@ -1446,6 +1546,20 @@ enum VehicleCategory {
   SCOOTER
   THREE_WHEELER
   VAN
+}
+
+type WorkspaceAdmin {
+  addedAt: DateTime
+  displayName: String!
+  orqUserId: String!
+  phone: String
+  role: String!
+  userId: ID!
+}
+
+input WorkspaceAdminInput {
+  orqUserId: String!
+  orqspaceId: ID!
 }
 
 input WorkspaceConnectionsFilterInput {
