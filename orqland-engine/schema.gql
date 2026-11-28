@@ -397,6 +397,11 @@ input ConfirmCustomerPickupInput {
   orderReference: String
 }
 
+input ConfirmRentalReturnInput {
+  rentalId: ID!
+  returnedAt: DateTime
+}
+
 input ConnectionReasonInput {
   afterActiveDeliveries: Boolean = false
   connectionId: ID!
@@ -771,6 +776,13 @@ type FulfilmentEstimate {
   travelMinutes: Int!
 }
 
+input InspectRentalInput {
+  condition: String!
+  damageAmount: String
+  notes: String
+  rentalId: ID!
+}
+
 input InviteDeliveryAgentInput {
   message: String
   orqUserId: String!
@@ -856,6 +868,7 @@ type Mutation {
   acceptBooking(input: BookingActionInput!): ServiceBooking!
   acceptDeliveryOffer(input: OfferResponseInput!): DeliveryTask!
   acceptOrder(input: AcceptOrderInput!): Order!
+  acceptRental(input: RentalActionInput!): Rental!
   addWorkspaceAdmin(input: WorkspaceAdminInput!): [WorkspaceAdmin!]!
   adjustDeliveryEarning(input: AdjustEarningInput!): DeliveryEarning!
   approveDeliveryEarning(input: ApproveEarningInput!): DeliveryEarning!
@@ -868,10 +881,13 @@ type Mutation {
   cancelDeliveryAgentInvite(input: ConnectionReasonInput!): AgentConnection!
   cancelDeliveryTask(input: TaskReasonInput!): DeliveryTask!
   cancelMyOrder(input: OrderReasonInput!): Order!
+  cancelMyRental(input: RentalReasonInput!): Rental!
   cancelMyServiceBooking(input: BookingReasonInput!): ServiceBooking!
   cancelOrderByWorkspace(input: OrderReasonInput!): Order!
+  cancelRentalByWorkspace(input: RentalReasonInput!): Rental!
   cancelServiceSession(input: SessionReasonInput!): ServiceSession!
   changeMyDeliveryVehicle(input: ChangeVehicleInput!): DeliveryAgentProfile!
+  closeRentalEarly(input: RentalActionInput!): Rental!
   closeServiceSlot(slotId: ID!): ServiceSlot!
   closeSupportTicket(ticketId: ID!): SupportTicket!
   completeBookingService(input: CompleteBookingInput!): ServiceBooking!
@@ -880,6 +896,8 @@ type Mutation {
   confirmCustomerPickup(input: ConfirmCustomerPickupInput!): Order!
   confirmDeliveryPickup(input: TaskActionInput!): DeliveryTask!
   confirmDeliveryReturned(input: TaskActionInput!): DeliveryTask!
+  confirmRentalHandover(input: RentalActionInput!): Rental!
+  confirmRentalReturn(input: ConfirmRentalReturnInput!): Rental!
   createServiceSession(input: CreateServiceSessionInput!): ServiceSession!
   createServiceSlots(input: CreateServiceSlotsInput!): [ServiceSlot!]!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicket!
@@ -892,6 +910,7 @@ type Mutation {
   dispatchOrder(input: DispatchOrderInput!): DeliveryTask!
   extendOrderPreparation(input: ExtendPreparationInput!): Order!
   failDelivery(input: FailDeliveryInput!): DeliveryTask!
+  inspectRental(input: InspectRentalInput!): Rental!
   inviteDeliveryAgent(input: InviteDeliveryAgentInput!): AgentConnection!
   markArrivedAtCustomer(input: BookingActionInput!): ServiceBooking!
   markArrivedForBooking(input: BookingActionInput!): ServiceBooking!
@@ -906,6 +925,7 @@ type Mutation {
   markOrderAwaitingPickup(input: OrderActionInput!): Order!
   markOrderReady(input: OrderActionInput!): Order!
   markOrderReturned(input: MarkOrderReturnedInput!): Order!
+  markRentalPaid(input: RentalActionInput!): Rental!
   overrideDeliveryAsDelivered(input: TaskReasonInput!): DeliveryTask!
   placeOrder(input: PlaceOrderInput!): PlaceOrderResult!
   proposeBookingTime(input: ProposeBookingTimeInput!): ServiceBooking!
@@ -920,14 +940,19 @@ type Mutation {
   reinstateDeliveryAgent(input: AdminAgentActionInput!): DeliveryAgentProfile!
   rejectBooking(input: BookingReasonInput!): ServiceBooking!
   rejectOrder(input: OrderReasonInput!): Order!
+  rejectRental(input: RentalReasonInput!): Rental!
   removeWorkspaceAdmin(input: RemoveWorkspaceAdminInput!): [WorkspaceAdmin!]!
   reopenOrderForFulfilment(input: OrderActionInput!): Order!
   replyToSupportTicket(input: ReplySupportTicketInput!): SupportMessage!
   replyToSupportTicketAsSupport(input: ReplySupportTicketInput!): SupportMessage!
+  requestEarlyRentalReturn(input: RentalActionInput!): Rental!
   requestOrderReturn(input: OrderReasonInput!): Order!
+  requestRental(input: RequestRentalInput!): Rental!
+  requestRentalExtension(input: RequestRentalExtensionInput!): Rental!
   resolveCodRecord(input: ResolveCodInput!): CodRecord!
   respondToCustomerProposal(input: RespondToProposalInput!): ServiceBooking!
   respondToDeliveryInvitation(input: RespondToInvitationInput!): AgentConnection!
+  respondToRentalExtension(input: RespondToExtensionInput!): Rental!
   respondToWorkspaceProposal(input: RespondToProposalInput!): ServiceBooking!
   returnDeliveryToOrigin(input: TaskActionInput!): DeliveryTask!
   reverifyMyDeliveryKyc(input: ReverifyKycInput!): DeliveryAgentProfile!
@@ -942,6 +967,8 @@ type Mutation {
   startBookingTravel(input: BookingActionInput!): ServiceBooking!
   startDeliveryTransit(input: TaskActionInput!): DeliveryTask!
   startPreparingOrder(input: StartPreparationInput!): Order!
+  startRentalDelivery(input: RentalActionInput!): Rental!
+  startRentalReturnPickup(input: RentalActionInput!): Rental!
   startServiceSession(input: SessionActionInput!): ServiceSession!
   startSessionPreparation(input: SessionActionInput!): ServiceSession!
   suspendDeliveryAgent(input: AdminAgentActionInput!): DeliveryAgentProfile!
@@ -949,6 +976,7 @@ type Mutation {
   updateOrqspaceDeliverySettings(input: UpdateDeliverySettingsInput!): OrqspaceDeliverySettings!
   updateSelfDelivery(input: SelfDeliveryUpdateInput!): DeliveryTask!
   updateSupportTicket(input: UpdateSupportTicketInput!): SupportTicket!
+  upsertRentalOffering(input: UpsertRentalOfferingInput!): RentalOffering!
   upsertServiceOffering(input: UpsertServiceOfferingInput!): ServiceOffering!
   withdrawDeliveryAgentDisconnectRequest(connectionId: ID!): AgentConnection!
   withdrawWorkspaceDisconnectRequest(connectionId: ID!): AgentConnection!
@@ -1315,6 +1343,13 @@ input OrqspaceOrdersFilterInput {
   statuses: [OrderStatus!]
 }
 
+input OrqspaceRentalsFilterInput {
+  orqspaceId: ID!
+  page: Int! = 1
+  pageSize: Int! = 12
+  queue: RentalQueue
+}
+
 input PickupAddressInput {
   city: String
   country: String
@@ -1414,6 +1449,8 @@ type Query {
   myNotificationPreferences: [NotificationPreference!]!
   myOrder(orderId: ID!): Order!
   myOrders(filter: MyOrdersFilterInput): OrderPage!
+  myRental(rentalId: ID!): Rental!
+  myRentals: RentalPage!
   myServiceBooking(bookingId: ID!): ServiceBooking!
   myServiceBookings(page: Int! = 1): ServiceBookingPage!
   mySupportTicket(ticketId: ID!): SupportTicket!
@@ -1437,6 +1474,10 @@ type Query {
   orqspaceOrderSummary(orqspaceId: ID!): OrderSummary!
   orqspaceOrders(filter: OrqspaceOrdersFilterInput!): OrderPage!
   orqspacePreparationTimes(orqspaceId: ID!): [ProductPreparationTime!]!
+  orqspaceRental(rentalId: ID!): Rental!
+  orqspaceRentalOfferings(orqspaceId: ID!): [RentalOffering!]!
+  orqspaceRentalSummary(orqspaceId: ID!): RentalSummary!
+  orqspaceRentals(filter: OrqspaceRentalsFilterInput!): RentalPage!
   orqspaceServiceOfferings(orqspaceId: ID!): [ServiceOffering!]!
   orqspaceServiceSession(sessionId: ID!): ServiceSession!
   orqspaceServiceSessions(includePast: Boolean! = false, orqspaceId: ID!): [ServiceSession!]!
@@ -1445,6 +1486,7 @@ type Query {
   platformDeliveryAgents(filter: PlatformAgentsFilterInput!): PlatformDeliveryAgentPage!
   platformSupportTicket(ticketId: ID!): SupportTicket!
   platformSupportTickets(filter: SupportTicketsFilterInput!): SupportTicketPage!
+  rentableItems(orqspaceId: ID!): [RentalOffering!]!
   runHome: RunHome!
   searchDeliveryAgent(input: SearchDeliveryAgentInput!): AgentSearchResult!
   serviceSlots(from: DateTime!, listingId: ID!, to: DateTime!): [ServiceSlot!]!
@@ -1492,6 +1534,179 @@ input RemoveWorkspaceAdminInput {
   userId: ID!
 }
 
+type Rental {
+  acceptedAt: DateTime
+  actions: [String!]!
+  addressSnapshot: AddressSnapshot
+  adjustmentAmount: String!
+  baseAmount: String!
+  cancellationReason: String
+  cancelledAt: DateTime
+  completedAt: DateTime
+  createdAt: DateTime!
+  customerId: ID!
+  customerNote: String
+  customerSnapshot: BuyerSnapshot!
+  damageAmount: String!
+  deliveryStartedAt: DateTime
+  depositAmount: String!
+  earlyClosureNote: String
+  earlyClosureRequestedAt: DateTime
+  earlyClosureRequestedByRole: ActorRole
+  endAt: DateTime!
+  events: [RentalEvent!]!
+  extensionAmount: String!
+  finalAmount: String
+  handedOverAt: DateTime
+  handoverMethod: RentalHandoverMethod!
+  id: ID!
+  imageUrl: String
+  inspectedAt: DateTime
+  inspectionNotes: String
+  isOverdue: Boolean!
+  itemCondition: String
+  lateFeeAmount: String!
+  listingId: ID
+  mode: RentalMode!
+  originalEndAt: DateTime!
+  orqspaceId: ID!
+  overdueMinutes: Int!
+  paymentMethod: OrderPaymentMethod!
+  paymentStatus: String!
+  pendingExtension: RentalExtensionRequest
+  quantity: Int!
+  rateAmount: String!
+  rateUnit: RentalRateUnit!
+  rejectionReason: String
+  remainingMinutes: Int
+  rentalNumber: String!
+  returnMethod: RentalReturnMethod!
+  returnPickupStartedAt: DateTime
+  returnedAt: DateTime
+  startAt: DateTime!
+  status: RentalStatus!
+  statusTitle: String!
+  title: String!
+  totalAmount: String!
+  units: Int!
+  updatedAt: DateTime!
+  variantLabel: String
+}
+
+input RentalActionInput {
+  note: String
+  rentalId: ID!
+}
+
+type RentalEvent {
+  actorRole: ActorRole!
+  createdAt: DateTime!
+  fromStatus: RentalStatus
+  id: ID!
+  reason: String
+  toStatus: RentalStatus!
+}
+
+type RentalExtensionRequest {
+  additionalAmount: String!
+  currentEndAt: DateTime!
+  id: ID!
+  note: String
+  requestedAt: DateTime!
+  requestedEndAt: DateTime!
+  respondedAt: DateTime
+  responseNote: String
+  status: String!
+}
+
+enum RentalHandoverMethod {
+  CUSTOMER_PICKUP
+  SELLER_DELIVERY
+}
+
+enum RentalMode {
+  INSTANT
+  SCHEDULED
+}
+
+type RentalOffering {
+  allowInstant: Boolean!
+  allowScheduled: Boolean!
+  configured: Boolean!
+  depositAmount: String!
+  imageUrl: String
+  isActive: Boolean!
+  lateFeePerUnit: String!
+  listingId: ID!
+  maxUnits: Int!
+  minUnits: Int!
+  offersDelivery: Boolean!
+  offersPickupReturn: Boolean!
+  orqspaceId: ID!
+  rate: String!
+  rateUnit: RentalRateUnit!
+  stock: Int
+  title: String!
+}
+
+type RentalPage {
+  items: [Rental!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum RentalQueue {
+  ACTIVE
+  ALL
+  CANCELLED
+  COMPLETED
+  OVERDUE
+  REQUESTS
+  RETURNS
+  UPCOMING
+}
+
+type RentalQueueCount {
+  count: Int!
+  queue: String!
+}
+
+enum RentalRateUnit {
+  DAY
+  HOUR
+}
+
+input RentalReasonInput {
+  reason: String!
+  rentalId: ID!
+}
+
+enum RentalReturnMethod {
+  CUSTOMER_RETURN
+  SELLER_PICKUP
+}
+
+enum RentalStatus {
+  ACTIVE
+  CANCELLED
+  COMPLETED
+  CONFIRMED
+  OUT_FOR_DELIVERY
+  REJECTED
+  REQUESTED
+  RETURNED
+  RETURN_PICKUP
+}
+
+type RentalSummary {
+  active: Int!
+  overdue: Int!
+  requests: Int!
+  tabs: [RentalQueueCount!]!
+  totalRevenue: String!
+}
+
 input ReplySupportTicketInput {
   attachmentFileIds: [ID!]
   attachmentUrls: [String!]
@@ -1500,10 +1715,38 @@ input ReplySupportTicketInput {
   ticketId: ID!
 }
 
+input RequestRentalExtensionInput {
+  newEndAt: DateTime!
+  note: String
+  rentalId: ID!
+}
+
+input RequestRentalInput {
+  addressId: ID
+  endAt: DateTime!
+  handoverMethod: RentalHandoverMethod!
+  idempotencyKey: String!
+  listingId: ID!
+  mode: RentalMode!
+  note: String
+  paymentMethod: OrderPaymentMethod!
+  quantity: Int! = 1
+  returnMethod: RentalReturnMethod!
+  startAt: DateTime!
+  variantId: ID
+}
+
 input ResolveCodInput {
   codRecordId: ID!
   reason: String!
   resolution: CodResolution!
+}
+
+input RespondToExtensionInput {
+  additionalAmount: String
+  approve: Boolean!
+  note: String
+  rentalId: ID!
 }
 
 input RespondToInvitationInput {
@@ -1887,6 +2130,20 @@ input UpdateSupportTicketInput {
   priority: SupportTicketPriority
   status: SupportTicketStatus
   ticketId: ID!
+}
+
+input UpsertRentalOfferingInput {
+  allowInstant: Boolean
+  allowScheduled: Boolean
+  depositAmount: String
+  isActive: Boolean
+  lateFeePerUnit: String
+  listingId: ID!
+  maxUnits: Int
+  minUnits: Int
+  offersDelivery: Boolean
+  offersPickupReturn: Boolean
+  rateUnit: RentalRateUnit
 }
 
 input UpsertServiceOfferingInput {

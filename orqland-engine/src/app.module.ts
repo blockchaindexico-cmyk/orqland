@@ -15,6 +15,7 @@ import { DrizzleModule } from './infrastructure/database/drizzle.module';
 import { DeliveryModule } from './modules/delivery/delivery.module'; // Orders & Delivery
 import { OrdersModule } from './modules/orders/orders.module'; // Orders & Delivery
 import { BookingsModule } from './modules/bookings/bookings.module'; // Orders & Delivery
+import { RentalsModule } from './modules/rentals/rentals.module'; // Orders & Delivery
 import bookingsConfig from './config/bookings.config'; // Orders & Delivery
 import { MapsModule } from './modules/maps/maps.module'; // Orders & Delivery
 import { RealtimeModule } from './modules/realtime/realtime.module'; // Orders & Delivery
@@ -36,6 +37,7 @@ import { RealtimeModule } from './modules/realtime/realtime.module'; // Orders &
     OrdersModule,
     DeliveryModule,
     BookingsModule, // Orders & Delivery
+    RentalsModule, // Orders & Delivery
   ],
 })
 export class AppModule {}
