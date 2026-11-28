@@ -78,9 +78,17 @@ export const deliveryConfig = {
   },
 
   uploads: {
-    /** Local encrypted storage for the standalone build; swap DeliveryFileStorage for GCP storage on merge. */
-    dir: process.env.DELIVERY_UPLOAD_DIR ?? '.data/delivery-uploads',
     maxBytes: num('DELIVERY_UPLOAD_MAX_BYTES', 8 * 1024 * 1024),
+  },
+
+  /** Firebase Cloud Storage for delivery documents (licence / RC images, proof photos, COD proof, attachments, invoices). */
+  storage: {
+    /** e.g. orqland-prod.firebasestorage.app — read lazily so the app boots without it. */
+    bucket: () => process.env.FIREBASE_STORAGE_BUCKET || null,
+    /** Object name prefix inside the bucket. */
+    prefix: (process.env.FIREBASE_STORAGE_PREFIX ?? 'orqland/delivery-files/').replace(/^\/+/, ''),
+    /** Encrypt bytes with DA_ENCRYPTION_KEY before upload (default on). */
+    encrypt: process.env.FIREBASE_STORAGE_ENCRYPT !== 'false',
   },
 };
 

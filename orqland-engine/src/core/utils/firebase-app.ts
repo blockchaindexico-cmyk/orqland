@@ -10,8 +10,9 @@ import { applicationDefault, cert, getApp, getApps, initializeApp, type App, typ
  */
 export function firebaseApp(): App {
   if (getApps().length) return getApp();
+  const credential = resolveCredential();
   return initializeApp({
-    credential: resolveCredential(),
+    ...(credential ? { credential } : {}),
     projectId: process.env.FIREBASE_PROJECT_ID || undefined,
     storageBucket: process.env.FIREBASE_STORAGE_BUCKET || undefined,
   });
