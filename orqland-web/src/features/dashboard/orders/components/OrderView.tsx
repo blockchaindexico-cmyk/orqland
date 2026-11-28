@@ -78,7 +78,7 @@ function OrderViewBody({ order, orqspaceId }: { order: Order; orqspaceId: string
           <Chip tone={status.tone}>{status.label}</Chip>
         </div>
         <SheetDescription className="text-[12.5px] text-gray-500">
-          Placed {formatDateTime(order.createdAt)} · {deliveryTypeLabel(order)}
+          Placed {formatWhen(order.createdAt, order.timezone)} · {deliveryTypeLabel(order)}
           {order.scheduledFor && ` for ${formatWhen(order.scheduledFor, order.timezone)}`}
         </SheetDescription>
         <TimingBadge order={order} />
