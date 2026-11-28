@@ -24,6 +24,7 @@ import { KycCryptoService } from './services/kyc/kyc-crypto.service';
 import { ReKycJob } from './services/kyc/re-kyc.job';
 import { SurepassClient } from './services/kyc/surepass.client';
 import { DELIVERY_FILE_STORAGE, FirebaseCloudStorage } from './services/files/delivery-file-storage';
+import { LocalDemoFileStorage, useLocalDemoStorage } from '@/demo/local-demo-file-storage';
 import { DeliveryFilesService } from './services/files/delivery-files.service';
 import { DeliveryNotifierService } from './services/notifications/delivery-notifier.service';
 import { NotificationPreferencesService } from './services/notifications/notification-preferences.service';
@@ -53,7 +54,14 @@ import { DeliveryRealtimeRooms } from './services/realtime/delivery-rooms';
     DeliveryNotifierService,
     KycCryptoService,
     // Delivery documents in Firebase Cloud Storage (private bucket, encrypted, downloads only through the engine).
-    { provide: DELIVERY_FILE_STORAGE, useClass: FirebaseCloudStorage },
+    // [DEMO] Demo branch: falls back to encrypted local disk when no bucket is configured.
+    LocalDemoFileStorage,
+    FirebaseCloudStorage,
+    {
+      provide: DELIVERY_FILE_STORAGE,
+      inject: [LocalDemoFileStorage, FirebaseCloudStorage],
+      useFactory: (local: LocalDemoFileStorage, firebase: FirebaseCloudStorage) => (useLocalDemoStorage() ? local : firebase),
+    },
     DeliveryFilesService,
     SurepassClient,
     AgentDirectoryService,

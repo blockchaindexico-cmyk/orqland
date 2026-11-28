@@ -8,7 +8,7 @@
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
-    "start:prod": "node dist/main",
+    "start:prod": "node --env-file=.env dist/main",
     "lint": "eslint \"{src,test}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -16,8 +16,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand --forceExit",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "migration:generate": "drizzle-kit generate",
-    "migration:migrate": "ts-node -r tsconfig-paths/register scripts/db/migrate.ts",
-    "seed:dev": "ts-node -r tsconfig-paths/register scripts/db/seed-dev.ts"
+    "migration:migrate": "node --env-file=.env -r ts-node/register -r tsconfig-paths/register scripts/db/migrate.ts",
+    "seed:dev": "node --env-file=.env -r ts-node/register -r tsconfig-paths/register scripts/db/seed-dev.ts"
   },
   "engines": {
     "node": ">=20"

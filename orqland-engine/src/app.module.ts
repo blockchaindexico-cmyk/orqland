@@ -19,6 +19,7 @@ import { RentalsModule } from './modules/rentals/rentals.module'; // Orders & De
 import bookingsConfig from './config/bookings.config'; // Orders & Delivery
 import { MapsModule } from './modules/maps/maps.module'; // Orders & Delivery
 import { RealtimeModule } from './modules/realtime/realtime.module'; // Orders & Delivery
+import { DemoModule } from './demo/demo.module'; // [DEMO] demo branch only
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { RealtimeModule } from './modules/realtime/realtime.module'; // Orders &
     DeliveryModule,
     BookingsModule, // Orders & Delivery
     RentalsModule, // Orders & Delivery
+    DemoModule, // [DEMO] demo branch only (endpoints answer only with DEMO_MODE=true)
   ],
 })
 export class AppModule {}

@@ -723,6 +723,59 @@ enum DeliveryTaskStatus {
   RETURNED_TO_ORIGIN
 }
 
+type DemoAgentType {
+  activeTasks: Int!
+  agentStatus: String
+  availability: String
+  connectionStatus: String
+  displayName: String!
+  distanceFromPickupM: Int
+  lastLat: Float
+  lastLng: Float
+  lastLocationAt: DateTime
+  orqUserId: String!
+  userId: ID!
+}
+
+input DemoLocationInput {
+  lat: Float!
+  lng: Float!
+}
+
+type DemoOrderType {
+  agentName: String
+  agentUserId: ID
+  createdAt: DateTime!
+  deliveryOtp: String
+  orderId: ID!
+  orderNumber: String!
+  orderStatus: String!
+  taskId: ID
+  taskMode: String
+  taskStatus: String
+}
+
+input DemoSendDeliveryInput {
+  agentUserId: ID
+  markPrepared: Boolean
+}
+
+type DemoStatusType {
+  agents: [DemoAgentType!]!
+  customerLabel: String
+  customerLat: Float
+  customerLng: Float
+  customerUserId: ID!
+  enabled: Boolean!
+  geofenceMeters: Int!
+  orders: [DemoOrderType!]!
+  orqspaceId: ID!
+  ownerUserId: ID!
+  pickupLabel: String
+  pickupLat: Float
+  pickupLng: Float
+}
+
 input DispatchOrderInput {
   agentUserId: ID
   assignmentType: AssignmentType
@@ -905,6 +958,10 @@ type Mutation {
   declineDeliveryOffer(input: OfferResponseInput!): Boolean!
   declineOrderCancellation(input: OrderReasonInput!): Order!
   declineOrderReturn(input: OrderReasonInput!): Order!
+  demoPrepareAgents: DemoStatusType!
+  demoReset: DemoStatusType!
+  demoSendDelivery(input: DemoSendDeliveryInput!): DemoOrderType!
+  demoSetCustomerLocation(input: DemoLocationInput!): DemoStatusType!
   disconnectDeliveryAgent(input: ConnectionReasonInput!): AgentConnection!
   disconnectFromWorkspace(input: ConnectionReasonInput!): AgentConnection!
   dispatchOrder(input: DispatchOrderInput!): DeliveryTask!
@@ -1435,6 +1492,7 @@ type Query {
   bookableServices(orqspaceId: ID!): [ServiceOffering!]!
   bookableSessions(orqspaceId: ID!): [ServiceSession!]!
   deliveryTaskTrace(taskId: ID!): [LocationPoint!]!
+  demoStatus: DemoStatusType!
   myCheckoutAddresses: [CheckoutAddress!]!
   myDeliveryAgentProfile: DeliveryAgentProfile
   myDeliveryConnections: [AgentConnection!]!
