@@ -175,6 +175,11 @@ export function actionsFor(b: BookingRow, viewer: Viewer, now = new Date()): str
 
 function orderFor(queue: BookingQueue | undefined) {
   const start = sql`coalesce(${serviceBookings.scheduledStart}, ${serviceBookings.requestedStart})`;
-  if (queue === 'COMPLETED' || queue === 'CANCELLED' || !queue || queue === 'ALL') return [desc(serviceBookings.updatedAt)];
+  if (queue === 'COMPLETED' || queue === 'CANCELLED') return [desc(serviceBookings.updatedAt)];
+  if (!queue || queue === 'ALL') {
+    // What needs the workspace first: requests and proposals, then services under way, then the next confirmed ones.
+    const rank = sql`CASE WHEN ${serviceBookings.status} IN ('PENDING', 'TIME_PROPOSED') THEN 0 WHEN ${serviceBookings.status} IN ('PREPARING', 'READY', 'TRAVELLING', 'ARRIVED', 'IN_PROGRESS') THEN 1 WHEN ${serviceBookings.status} = 'CONFIRMED' THEN 2 ELSE 3 END`;
+    return [asc(rank), asc(start)];
+  }
   return [asc(start)];
 }
