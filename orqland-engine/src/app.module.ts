@@ -14,12 +14,14 @@ import { DevSocketTokenVerifier } from './core/guards/dev-socket-token.verifier'
 import { DrizzleModule } from './infrastructure/database/drizzle.module';
 import { DeliveryModule } from './modules/delivery/delivery.module'; // Orders & Delivery
 import { OrdersModule } from './modules/orders/orders.module'; // Orders & Delivery
+import { BookingsModule } from './modules/bookings/bookings.module'; // Orders & Delivery
+import bookingsConfig from './config/bookings.config'; // Orders & Delivery
 import { MapsModule } from './modules/maps/maps.module'; // Orders & Delivery
 import { RealtimeModule } from './modules/realtime/realtime.module'; // Orders & Delivery
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true, load: [appConfig, ordersConfig, deliveryConfig, mapsConfig] }),
+    ConfigModule.forRoot({ isGlobal: true, load: [appConfig, ordersConfig, deliveryConfig, mapsConfig, bookingsConfig] }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       autoSchemaFile: join(process.cwd(), 'schema.gql'),
@@ -33,6 +35,7 @@ import { RealtimeModule } from './modules/realtime/realtime.module'; // Orders &
     RealtimeModule.forRoot({ tokenVerifier: DevSocketTokenVerifier }),
     OrdersModule,
     DeliveryModule,
+    BookingsModule, // Orders & Delivery
   ],
 })
 export class AppModule {}

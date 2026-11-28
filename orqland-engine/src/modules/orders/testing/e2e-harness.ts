@@ -27,6 +27,19 @@ export const SEED = {
   variantSimpleDefault: '00000000-0000-4000-8000-0000000000d3',
   listingService: '00000000-0000-4000-8000-0000000000c3',
   variantService: '00000000-0000-4000-8000-0000000000d4',
+  // Service bookings & rentals
+  listingHair: '00000000-0000-4000-8000-0000000000c4',
+  listingDinner: '00000000-0000-4000-8000-0000000000c5',
+  listingConsult: '00000000-0000-4000-8000-0000000000c6',
+  listingWorkshop: '00000000-0000-4000-8000-0000000000c7',
+  listingYoga: '00000000-0000-4000-8000-0000000000c8',
+  listingCamera: '00000000-0000-4000-8000-0000000000c9',
+  variantHair: '00000000-0000-4000-8000-0000000000d5',
+  variantDinner: '00000000-0000-4000-8000-0000000000d6',
+  variantConsult: '00000000-0000-4000-8000-0000000000d7',
+  variantWorkshop: '00000000-0000-4000-8000-0000000000d8',
+  variantYoga: '00000000-0000-4000-8000-0000000000d9',
+  variantCamera: '00000000-0000-4000-8000-0000000000da',
 };
 
 /** Fixtures in the existing ORQLAND tables (users, workspace, address, listings, variants). Idempotent. */
@@ -79,6 +92,12 @@ export async function seedFixtures(databaseUrl = process.env.DATABASE_URL) {
       { id: SEED.listingVariants, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'PRODUCT', title: 'Filter Coffee Pack', basePrice: '200.00', gstPercentage: '5', totalPrice: '210.00', hasVariants: true, images: [] },
       { id: SEED.listingSimple, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'PRODUCT', title: 'Brass Dabara Set', basePrice: '450.00', gstPercentage: '12', totalPrice: '504.00', hasVariants: false, images: [] },
       { id: SEED.listingService, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'SERVICE', title: 'Laptop Repair Visit', basePrice: '500.00', gstPercentage: '18', totalPrice: '590.00', hasVariants: false, images: [] },
+      { id: SEED.listingHair, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'SERVICE', title: 'Hair Cut & Colouring', basePrice: '1270.34', gstPercentage: '18', totalPrice: '1499.00', hasVariants: false, images: [] },
+      { id: SEED.listingDinner, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'SERVICE', title: 'Chef’s Table Dinner', basePrice: '2380.00', gstPercentage: '5', totalPrice: '2499.00', hasVariants: false, images: [] },
+      { id: SEED.listingConsult, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'SERVICE', title: 'Skin Consultation', basePrice: '677.97', gstPercentage: '18', totalPrice: '800.00', hasVariants: false, images: [] },
+      { id: SEED.listingWorkshop, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'SERVICE', title: 'Pottery Workshop', basePrice: '1016.95', gstPercentage: '18', totalPrice: '1200.00', hasVariants: false, images: [] },
+      { id: SEED.listingYoga, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'SERVICE', title: 'Online Yoga Class', basePrice: '422.88', gstPercentage: '18', totalPrice: '499.00', hasVariants: false, images: [] },
+      { id: SEED.listingCamera, ownerId: SEED.owner, orqspaceId: SEED.orqspace, listingType: 'RENTAL', title: 'Mirrorless Camera Kit', basePrice: '1271.19', gstPercentage: '18', totalPrice: '1500.00', hasVariants: false, images: [] },
     ])
     .onConflictDoNothing();
   await db
@@ -89,6 +108,13 @@ export async function seedFixtures(databaseUrl = process.env.DATABASE_URL) {
       // Default variant the engine creates for a has_variants = false product (review §2.1).
       { id: SEED.variantSimpleDefault, listingId: SEED.listingSimple, type: 'Default', sku: 'BDS-STD', basePrice: '450.00', gstPercentage: '12', totalPrice: '504.00', inventoryMode: 'LIMITED', totalCapacity: 20, remainingQuantity: 20 },
       { id: SEED.variantService, listingId: SEED.listingService, type: 'Default', sku: 'SVC-REPAIR', basePrice: '500.00', gstPercentage: '18', totalPrice: '590.00', inventoryMode: 'TIME_BASED' },
+      { id: SEED.variantHair, listingId: SEED.listingHair, type: 'Default', sku: 'SVC-HAIR', basePrice: '1270.34', gstPercentage: '18', totalPrice: '1499.00', inventoryMode: 'TIME_BASED' },
+      { id: SEED.variantDinner, listingId: SEED.listingDinner, type: 'Default', sku: 'SVC-DINE', basePrice: '2380.00', gstPercentage: '5', totalPrice: '2499.00', inventoryMode: 'TIME_BASED' },
+      { id: SEED.variantConsult, listingId: SEED.listingConsult, type: 'Default', sku: 'SVC-CONS', basePrice: '677.97', gstPercentage: '18', totalPrice: '800.00', inventoryMode: 'TIME_BASED' },
+      { id: SEED.variantWorkshop, listingId: SEED.listingWorkshop, type: 'Default', sku: 'SVC-POT', basePrice: '1016.95', gstPercentage: '18', totalPrice: '1200.00', inventoryMode: 'TIME_BASED' },
+      { id: SEED.variantYoga, listingId: SEED.listingYoga, type: 'Default', sku: 'SVC-YOGA', basePrice: '422.88', gstPercentage: '18', totalPrice: '499.00', inventoryMode: 'TIME_BASED' },
+      // Two camera kits to rent out (overlapping rentals are limited to this capacity).
+      { id: SEED.variantCamera, listingId: SEED.listingCamera, type: 'Default', sku: 'RNT-CAM', basePrice: '1271.19', gstPercentage: '18', totalPrice: '1500.00', inventoryMode: 'TIME_BASED', totalCapacity: 2 },
     ])
     .onConflictDoNothing();
   await pool.end();

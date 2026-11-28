@@ -210,6 +210,69 @@ input AvailabilityLocationInput {
   speedMps: Float
 }
 
+input BookServiceInput {
+  addressId: ID
+  guests: Int! = 1
+  idempotencyKey: String!
+  listingId: ID!
+  note: String
+  paymentMethod: OrderPaymentMethod!
+  requestedEnd: DateTime
+  requestedStart: DateTime
+  slotId: ID
+}
+
+input BookSessionInput {
+  guests: Int! = 1
+  idempotencyKey: String!
+  note: String
+  paymentMethod: OrderPaymentMethod!
+  sessionId: ID!
+}
+
+input BookingActionInput {
+  bookingId: ID!
+  note: String
+}
+
+type BookingEvent {
+  actorRole: ActorRole!
+  createdAt: DateTime!
+  fromStatus: ServiceBookingStatus
+  id: ID!
+  reason: String
+  toStatus: ServiceBookingStatus!
+}
+
+enum BookingQueue {
+  ALL
+  CANCELLED
+  COMPLETED
+  ONGOING
+  REQUESTS
+  TODAY
+  UPCOMING
+}
+
+type BookingQueueCount {
+  count: Int!
+  queue: String!
+}
+
+input BookingReasonInput {
+  bookingId: ID!
+  reason: String!
+}
+
+type BookingSummary {
+  completed: Int!
+  ongoing: Int!
+  requests: Int!
+  tabs: [BookingQueueCount!]!
+  today: Int!
+  totalSales: String!
+}
+
 type BuyerSnapshot {
   email: String
   name: String!
@@ -308,6 +371,12 @@ type CodSummary {
   settled: String!
 }
 
+input CompleteBookingInput {
+  bookingId: ID!
+  note: String
+  paymentCollected: Boolean
+}
+
 input CompleteDeliveryInput {
   codCollectedAmount: String
   codMethod: CodCollectionMethod
@@ -337,6 +406,23 @@ input ConnectionReasonInput {
 input CostReportInput {
   orqspaceId: ID!
   periodMonth: String!
+}
+
+input CreateServiceSessionInput {
+  capacity: Int!
+  description: String
+  endsAt: DateTime!
+  listingId: ID!
+  meetingLink: String
+  seatPrice: String
+  startsAt: DateTime!
+  title: String
+}
+
+input CreateServiceSlotsInput {
+  capacity: Int! = 1
+  listingId: ID!
+  startTimes: [DateTime!]!
 }
 
 input CreateSupportTicketInput {
@@ -767,6 +853,7 @@ input MarkOrderReturnedInput {
 }
 
 type Mutation {
+  acceptBooking(input: BookingActionInput!): ServiceBooking!
   acceptDeliveryOffer(input: OfferResponseInput!): DeliveryTask!
   acceptOrder(input: AcceptOrderInput!): Order!
   addWorkspaceAdmin(input: WorkspaceAdminInput!): [WorkspaceAdmin!]!
@@ -775,16 +862,26 @@ type Mutation {
   approveOrderCancellation(input: OrderActionInput!): Order!
   approveOrderRefund(input: ApproveRefundInput!): Order!
   attachOrderInvoice(fileId: ID!, orderId: ID!): OrderDocument!
+  bookService(input: BookServiceInput!): ServiceBooking!
+  bookSessionSeat(input: BookSessionInput!): ServiceBooking!
+  cancelBookingByWorkspace(input: BookingReasonInput!): ServiceBooking!
   cancelDeliveryAgentInvite(input: ConnectionReasonInput!): AgentConnection!
   cancelDeliveryTask(input: TaskReasonInput!): DeliveryTask!
   cancelMyOrder(input: OrderReasonInput!): Order!
+  cancelMyServiceBooking(input: BookingReasonInput!): ServiceBooking!
   cancelOrderByWorkspace(input: OrderReasonInput!): Order!
+  cancelServiceSession(input: SessionReasonInput!): ServiceSession!
   changeMyDeliveryVehicle(input: ChangeVehicleInput!): DeliveryAgentProfile!
+  closeServiceSlot(slotId: ID!): ServiceSlot!
   closeSupportTicket(ticketId: ID!): SupportTicket!
+  completeBookingService(input: CompleteBookingInput!): ServiceBooking!
   completeDelivery(input: CompleteDeliveryInput!): DeliveryTask!
+  completeServiceSession(input: SessionActionInput!): ServiceSession!
   confirmCustomerPickup(input: ConfirmCustomerPickupInput!): Order!
   confirmDeliveryPickup(input: TaskActionInput!): DeliveryTask!
   confirmDeliveryReturned(input: TaskActionInput!): DeliveryTask!
+  createServiceSession(input: CreateServiceSessionInput!): ServiceSession!
+  createServiceSlots(input: CreateServiceSlotsInput!): [ServiceSlot!]!
   createSupportTicket(input: CreateSupportTicketInput!): SupportTicket!
   decideDeliveryAgentReview(input: AdminReviewDecisionInput!): DeliveryAgentProfile!
   declineDeliveryOffer(input: OfferResponseInput!): Boolean!
@@ -796,8 +893,14 @@ type Mutation {
   extendOrderPreparation(input: ExtendPreparationInput!): Order!
   failDelivery(input: FailDeliveryInput!): DeliveryTask!
   inviteDeliveryAgent(input: InviteDeliveryAgentInput!): AgentConnection!
+  markArrivedAtCustomer(input: BookingActionInput!): ServiceBooking!
+  markArrivedForBooking(input: BookingActionInput!): ServiceBooking!
   markArrivedForPickup(input: OrderActionInput!): Order!
   markArrivingAtPickup(input: TaskActionInput!): DeliveryTask!
+  markBookingCustomerArrived(input: BookingActionInput!): ServiceBooking!
+  markBookingNoShow(input: BookingActionInput!): ServiceBooking!
+  markBookingPaid(input: BookingActionInput!): ServiceBooking!
+  markBookingReady(input: BookingActionInput!): ServiceBooking!
   markDeliveryEarningsPaid(input: MarkEarningsPaidInput!): [DeliveryEarning!]!
   markDeliveryNotificationsRead(ids: [ID!]! = []): Int!
   markOrderAwaitingPickup(input: OrderActionInput!): Order!
@@ -805,6 +908,9 @@ type Mutation {
   markOrderReturned(input: MarkOrderReturnedInput!): Order!
   overrideDeliveryAsDelivered(input: TaskReasonInput!): DeliveryTask!
   placeOrder(input: PlaceOrderInput!): PlaceOrderResult!
+  proposeBookingTime(input: ProposeBookingTimeInput!): ServiceBooking!
+  proposeMyBookingTime(input: ProposeBookingTimeInput!): ServiceBooking!
+  publishServiceSession(input: SessionActionInput!): ServiceSession!
   reassignDeliveryTask(input: ReassignTaskInput!): DeliveryTask!
   recallDelivery(input: TaskReasonInput!): DeliveryTask!
   recordCodSettlement(input: RecordCodSettlementInput!): CodRecord!
@@ -812,6 +918,7 @@ type Mutation {
   recordOrderPayment(input: RecordOrderPaymentInput!): Order!
   registerAsDeliveryAgent(input: RegisterDeliveryAgentInput!): DeliveryAgentProfile!
   reinstateDeliveryAgent(input: AdminAgentActionInput!): DeliveryAgentProfile!
+  rejectBooking(input: BookingReasonInput!): ServiceBooking!
   rejectOrder(input: OrderReasonInput!): Order!
   removeWorkspaceAdmin(input: RemoveWorkspaceAdminInput!): [WorkspaceAdmin!]!
   reopenOrderForFulfilment(input: OrderActionInput!): Order!
@@ -819,20 +926,30 @@ type Mutation {
   replyToSupportTicketAsSupport(input: ReplySupportTicketInput!): SupportMessage!
   requestOrderReturn(input: OrderReasonInput!): Order!
   resolveCodRecord(input: ResolveCodInput!): CodRecord!
+  respondToCustomerProposal(input: RespondToProposalInput!): ServiceBooking!
   respondToDeliveryInvitation(input: RespondToInvitationInput!): AgentConnection!
+  respondToWorkspaceProposal(input: RespondToProposalInput!): ServiceBooking!
   returnDeliveryToOrigin(input: TaskActionInput!): DeliveryTask!
   reverifyMyDeliveryKyc(input: ReverifyKycInput!): DeliveryAgentProfile!
   scheduleOrderReturnPickup(input: ScheduleReturnPickupInput!): Order!
+  sendSessionReminders(input: SessionActionInput!): ServiceSession!
   setMyAvailability(availability: AgentAvailabilityChoice!, location: AvailabilityLocationInput): DeliveryAgentProfile!
   setNotificationPreference(enabled: Boolean!, type: String!): [NotificationPreference!]!
   setProductPreparationTime(input: SetPreparationTimeInput!): [ProductPreparationTime!]!
+  setSessionMeetingLink(input: SessionMeetingLinkInput!): ServiceSession!
+  startBookingPreparation(input: StartBookingPreparationInput!): ServiceBooking!
+  startBookingService(input: BookingActionInput!): ServiceBooking!
+  startBookingTravel(input: BookingActionInput!): ServiceBooking!
   startDeliveryTransit(input: TaskActionInput!): DeliveryTask!
   startPreparingOrder(input: StartPreparationInput!): Order!
+  startServiceSession(input: SessionActionInput!): ServiceSession!
+  startSessionPreparation(input: SessionActionInput!): ServiceSession!
   suspendDeliveryAgent(input: AdminAgentActionInput!): DeliveryAgentProfile!
   updateDeliveryAgentRate(input: UpdateConnectionRateInput!): AgentConnection!
   updateOrqspaceDeliverySettings(input: UpdateDeliverySettingsInput!): OrqspaceDeliverySettings!
   updateSelfDelivery(input: SelfDeliveryUpdateInput!): DeliveryTask!
   updateSupportTicket(input: UpdateSupportTicketInput!): SupportTicket!
+  upsertServiceOffering(input: UpsertServiceOfferingInput!): ServiceOffering!
   withdrawDeliveryAgentDisconnectRequest(connectionId: ID!): AgentConnection!
   withdrawWorkspaceDisconnectRequest(connectionId: ID!): AgentConnection!
 }
@@ -1162,6 +1279,14 @@ type OrderSummary {
   totalSalesChangePercent: Float
 }
 
+input OrqspaceBookingsFilterInput {
+  orqspaceId: ID!
+  page: Int! = 1
+  pageSize: Int! = 12
+  queue: BookingQueue
+  search: String
+}
+
 type OrqspaceDeliverySettings {
   activeAgentCount: Int!
   agentLimit: Int!
@@ -1263,7 +1388,17 @@ enum ProofOfDeliveryType {
   SIGNATURE_NAME
 }
 
+input ProposeBookingTimeInput {
+  bookingId: ID!
+  end: DateTime
+  note: String
+  slotId: ID
+  start: DateTime
+}
+
 type Query {
+  bookableServices(orqspaceId: ID!): [ServiceOffering!]!
+  bookableSessions(orqspaceId: ID!): [ServiceSession!]!
   deliveryTaskTrace(taskId: ID!): [LocationPoint!]!
   myCheckoutAddresses: [CheckoutAddress!]!
   myDeliveryAgentProfile: DeliveryAgentProfile
@@ -1279,8 +1414,13 @@ type Query {
   myNotificationPreferences: [NotificationPreference!]!
   myOrder(orderId: ID!): Order!
   myOrders(filter: MyOrdersFilterInput): OrderPage!
+  myServiceBooking(bookingId: ID!): ServiceBooking!
+  myServiceBookings(page: Int! = 1): ServiceBookingPage!
   mySupportTicket(ticketId: ID!): SupportTicket!
   mySupportTickets: [SupportTicket!]!
+  orqspaceBooking(bookingId: ID!): ServiceBooking!
+  orqspaceBookingSummary(orqspaceId: ID!): BookingSummary!
+  orqspaceBookings(filter: OrqspaceBookingsFilterInput!): ServiceBookingPage!
   orqspaceCodRecords(filter: CodFilterInput!): [CodRecord!]!
   orqspaceCodSummary(orqspaceId: ID!): CodSummary!
   orqspaceDeliveryAgents(filter: WorkspaceConnectionsFilterInput!): [AgentConnection!]!
@@ -1297,12 +1437,17 @@ type Query {
   orqspaceOrderSummary(orqspaceId: ID!): OrderSummary!
   orqspaceOrders(filter: OrqspaceOrdersFilterInput!): OrderPage!
   orqspacePreparationTimes(orqspaceId: ID!): [ProductPreparationTime!]!
+  orqspaceServiceOfferings(orqspaceId: ID!): [ServiceOffering!]!
+  orqspaceServiceSession(sessionId: ID!): ServiceSession!
+  orqspaceServiceSessions(includePast: Boolean! = false, orqspaceId: ID!): [ServiceSession!]!
+  orqspaceServiceSlots(from: DateTime!, listingId: ID!, to: DateTime!): [ServiceSlot!]!
   platformDeliveryAgent(userId: ID!): PlatformDeliveryAgent!
   platformDeliveryAgents(filter: PlatformAgentsFilterInput!): PlatformDeliveryAgentPage!
   platformSupportTicket(ticketId: ID!): SupportTicket!
   platformSupportTickets(filter: SupportTicketsFilterInput!): SupportTicketPage!
   runHome: RunHome!
   searchDeliveryAgent(input: SearchDeliveryAgentInput!): AgentSearchResult!
+  serviceSlots(from: DateTime!, listingId: ID!, to: DateTime!): [ServiceSlot!]!
   workspaceAdmins(orqspaceId: ID!): [WorkspaceAdmin!]!
 }
 
@@ -1366,6 +1511,12 @@ input RespondToInvitationInput {
   connectionId: ID!
 }
 
+input RespondToProposalInput {
+  accept: Boolean!
+  bookingId: ID!
+  note: String
+}
+
 input ReverifyKycInput {
   checks: [KycCheckType!]!
 }
@@ -1401,6 +1552,201 @@ input SelfDeliveryUpdateInput {
   taskId: ID!
 }
 
+type ServiceBooking {
+  acceptedAt: DateTime
+  actions: [String!]!
+  arrivedAt: DateTime
+  bookingNumber: String!
+  cancellationReason: String
+  cancelledAt: DateTime
+  cancelledByRole: ActorRole
+  completedAt: DateTime
+  confirmedAt: DateTime
+  createdAt: DateTime!
+  currency: String!
+  customerArrivedAt: DateTime
+  customerId: ID!
+  customerNote: String
+  customerSnapshot: BuyerSnapshot!
+  delayMinutes: Int!
+  distanceKm: String
+  durationMinutes: Int!
+  endsAt: DateTime!
+  events: [BookingEvent!]!
+  guests: Int!
+  id: ID!
+  imageUrl: String
+  listingId: ID
+  meetingLink: String
+  mode: ServiceBookingMode!
+  nextStep: ServiceBookingStatus
+  nextStepLabel: String
+  orqspaceId: ID!
+  orqspaceName: String
+  paymentMethod: OrderPaymentMethod!
+  paymentStatus: String!
+  preparationMinutes: Int
+  preparationStartedAt: DateTime
+  priceUnit: String!
+  progress: Float
+  proposalCount: Int!
+  proposalNote: String
+  proposalStatus: String
+  proposedAt: DateTime
+  proposedByRole: ActorRole
+  proposedEnd: DateTime
+  proposedSlotId: ID
+  proposedStart: DateTime
+  readyAt: DateTime
+  rejectionReason: String
+  remainingMinutes: Int
+  requestedEnd: DateTime!
+  requestedStart: DateTime!
+  scheduledEnd: DateTime
+  scheduledStart: DateTime
+  serviceAddress: AddressSnapshot
+  serviceStartedAt: DateTime
+  serviceType: ServiceType!
+  sessionId: ID
+  slotId: ID
+  startsAt: DateTime!
+  status: ServiceBookingStatus!
+  statusTitle: String!
+  supportWindowEndsAt: DateTime
+  title: String!
+  totalAmount: String!
+  travelMinutes: Int
+  travelStartedAt: DateTime
+  unitPrice: String!
+  updatedAt: DateTime!
+}
+
+enum ServiceBookingMode {
+  REQUEST
+  SESSION
+  SLOT
+}
+
+type ServiceBookingPage {
+  items: [ServiceBooking!]!
+  page: Int!
+  pageSize: Int!
+  total: Int!
+}
+
+enum ServiceBookingStatus {
+  ARRIVED
+  CANCELLED
+  COMPLETED
+  CONFIRMED
+  EXPIRED
+  IN_PROGRESS
+  NO_SHOW
+  PENDING
+  PREPARING
+  READY
+  REJECTED
+  TIME_PROPOSED
+  TRAVELLING
+}
+
+type ServiceOffering {
+  allowRequests: Boolean!
+  allowSlotBooking: Boolean!
+  configured: Boolean!
+  durationMinutes: Int!
+  imageUrl: String
+  isActive: Boolean!
+  listingId: ID!
+  maxGuests: Int!
+  orqspaceId: ID!
+  preparationMinutes: Int!
+  price: String!
+  priceUnit: String!
+  serviceRadiusKm: String
+  serviceType: ServiceType!
+  supportWindowHours: Int!
+  title: String!
+}
+
+type ServiceSession {
+  actions: [String!]!
+  available: Int!
+  booked: Int!
+  cancellationReason: String
+  cancelledAt: DateTime
+  capacity: Int!
+  completedAt: DateTime
+  description: String
+  endsAt: DateTime!
+  id: ID!
+  listingId: ID!
+  meetingLink: String
+  meetingLinkAddedAt: DateTime
+  meetingLinkDueAt: DateTime
+  meetingLinkMissing: Boolean!
+  meetingLinkSentAt: DateTime
+  orqspaceId: ID!
+  participants: [ServiceBooking!]!
+  preparationStartedAt: DateTime
+  publishedAt: DateTime
+  remainingMinutes: Int
+  remindersSentAt: DateTime
+  seatPrice: String!
+  serviceType: ServiceType!
+  sessionNumber: String!
+  startedAt: DateTime
+  startsAt: DateTime!
+  status: ServiceSessionStatus!
+  title: String!
+  venue: AddressSnapshot
+}
+
+enum ServiceSessionStatus {
+  CANCELLED
+  COMPLETED
+  DRAFT
+  LIVE
+  PREPARING
+  PUBLISHED
+}
+
+type ServiceSlot {
+  available: Int!
+  booked: Int!
+  capacity: Int!
+  endsAt: DateTime!
+  id: ID!
+  listingId: ID!
+  startsAt: DateTime!
+  status: String!
+}
+
+enum ServiceType {
+  AT_CUSTOMER_LOCATION
+  AT_PROVIDER_LOCATION
+  CONSULTING
+  DINE_IN
+  EVENT
+  ONLINE
+  WORKSHOP
+}
+
+input SessionActionInput {
+  sessionId: ID!
+}
+
+input SessionMeetingLinkInput {
+  meetingLink: String!
+  send: Boolean! = false
+  sessionId: ID!
+}
+
+input SessionReasonInput {
+  reason: String!
+  sessionId: ID!
+}
+
 input SetPreparationTimeInput {
   listingId: ID!
   orqspaceId: ID!
@@ -1415,6 +1761,11 @@ type SlaBreach {
   stage: String!
   targetMinutes: Int!
   taskId: ID
+}
+
+input StartBookingPreparationInput {
+  bookingId: ID!
+  preparationMinutes: Int
 }
 
 input StartPreparationInput {
@@ -1536,6 +1887,20 @@ input UpdateSupportTicketInput {
   priority: SupportTicketPriority
   status: SupportTicketStatus
   ticketId: ID!
+}
+
+input UpsertServiceOfferingInput {
+  allowRequests: Boolean
+  allowSlotBooking: Boolean
+  durationMinutes: Int
+  isActive: Boolean
+  listingId: ID!
+  maxGuests: Int
+  preparationMinutes: Int
+  priceUnit: String
+  serviceRadiusKm: Float
+  serviceType: ServiceType!
+  supportWindowHours: Int
 }
 
 enum VehicleCategory {
